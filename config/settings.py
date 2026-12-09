@@ -20,13 +20,11 @@ LlmTask = Literal["macro", "analyst", "default"]
 # Not random: each pipeline task starts at the head of its list, then walks
 # this shared chain on 429 / 5xx / timeout / empty / malformed JSON.
 DEFAULT_FREE_MODELS: tuple[str, ...] = (
-    "minimax/minimax-m3:free",
     "nvidia/nemotron-3-ultra-550b-a55b:free",
     "poolside/laguna-s-2.1:free",
     "nvidia/nemotron-3.5-lightning:free",
     "nvidia/nemotron-3-super-120b-a12b:free",
     "inclusionai/ling-3.0-flash-fin:free",
-    "minimax/minimax-m2.7:free",
     "google/gemma-4-26b-a4b-it:free",
     "google/gemma-4-31b-it:free",
     "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
@@ -37,9 +35,7 @@ DEFAULT_FREE_MODELS: tuple[str, ...] = (
 
 # Macro sector pick: prefer models that return JSON (not chain-of-thought scratchpads).
 DEFAULT_MACRO_MODELS: tuple[str, ...] = (
-    "minimax/minimax-m3:free",
     "google/gemma-4-26b-a4b-it:free",
-    "minimax/minimax-m2.7:free",
     "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
     "poolside/laguna-xs-2.1:free",
     "nvidia/nemotron-3.5-lightning:free",
@@ -49,7 +45,6 @@ DEFAULT_MACRO_MODELS: tuple[str, ...] = (
 # Value analyst: strongest free reasoners first, then finance-tuned / fast JSON.
 DEFAULT_ANALYST_MODELS: tuple[str, ...] = (
     "nvidia/nemotron-3-ultra-550b-a55b:free",
-    "minimax/minimax-m3:free",
     "nvidia/nemotron-3-super-120b-a12b:free",
     "poolside/laguna-s-2.1:free",
     "inclusionai/ling-3.0-flash-fin:free",
