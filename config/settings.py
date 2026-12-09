@@ -149,13 +149,21 @@ def _parse_models(raw: str | None, fallback: tuple[str, ...]) -> tuple[str, ...]
     return models or fallback
 
 
+def _env(name: str, default: str) -> str:
+    """Return the env var, falling back to default when unset or blank (CI passes unset secrets as '')."""
+    value = os.getenv(name)
+    if value is None or not value.strip():
+        return default
+    return value.strip()
+
+
 @lru_cache(maxsize=1)
 def get_settings() -> Settings:
     """Load settings once per process."""
     shared = _parse_models(os.getenv("OPENROUTER_MODELS"), DEFAULT_FREE_MODELS)
     return Settings(
         openrouter_api_key=_clean_secret(os.getenv("OPENROUTER_API_KEY")),
-        openrouter_base_url=os.getenv(
+        openrouter_base_url=_env(
             "OPENROUTER_BASE_URL", "https://openrouter.ai/api/v1"
         ).rstrip("/"),
         openrouter_models=shared,
@@ -165,25 +173,25 @@ def get_settings() -> Settings:
         openrouter_models_analyst=_parse_models(
             os.getenv("OPENROUTER_MODELS_ANALYST"), DEFAULT_ANALYST_MODELS
         ),
-        smtp_host=os.getenv("SMTP_HOST", "smtp.gmail.com"),
-        smtp_port=int(os.getenv("SMTP_PORT", "587")),
+        smtp_host=_env("SMTP_HOST", "smtp.gmail.com"),
+        smtp_port=int(_env("SMTP_PORT", "587")),
         smtp_user=_clean_secret(os.getenv("SMTP_USER")),
         smtp_password=_clean_secret(os.getenv("SMTP_PASSWORD")),
         email_from=_clean_secret(os.getenv("EMAIL_FROM")),
         email_to=_clean_secret(os.getenv("EMAIL_TO")),
         resend_api_key=_clean_secret(os.getenv("RESEND_API_KEY")),
-        max_debt_to_equity=float(os.getenv("MAX_DEBT_TO_EQUITY", "0.5")),
-        min_roe=float(os.getenv("MIN_ROE", "15.0")),
-        min_margin_of_safety_pct=float(os.getenv("MIN_MARGIN_OF_SAFETY_PCT", "20.0")),
-        entry_gap_pct=float(os.getenv("ENTRY_GAP_PCT", "2.0")),
-        entry_falling_5d_pct=float(os.getenv("ENTRY_FALLING_5D_PCT", "-8.0")),
-        entry_falling_20d_pct=float(os.getenv("ENTRY_FALLING_20D_PCT", "-15.0")),
-        entry_caution_5d_pct=float(os.getenv("ENTRY_CAUTION_5D_PCT", "-4.0")),
-        max_sectors=int(os.getenv("MAX_SECTORS", "2")),
-        max_candidates_per_sector=int(os.getenv("MAX_CANDIDATES_PER_SECTOR", "8")),
-        max_analyst_candidates=int(os.getenv("MAX_ANALYST_CANDIDATES", "5")),
-        llm_max_retries=int(os.getenv("LLM_MAX_RETRIES", "3")),
-        llm_timeout_seconds=int(os.getenv("LLM_TIMEOUT_SECONDS", "90")),
-        dry_run=os.getenv("DRY_RUN", "false").lower() in {"1", "true", "yes"},
-        log_level=os.getenv("LOG_LEVEL", "INFO").upper(),
+        max_debt_to_equity=float(_env("MAX_DEBT_TO_EQUITY", "0.5")),
+        min_roe=float(_env("MIN_ROE", "15.0")),
+        min_margin_of_safety_pct=float(_env("MIN_MARGIN_OF_SAFETY_PCT", "20.0")),
+        entry_gap_pct=float(_env("ENTRY_GAP_PCT", "2.0")),
+        entry_falling_5d_pct=float(_env("ENTRY_FALLING_5D_PCT", "-8.0")),
+        entry_falling_20d_pct=float(_env("ENTRY_FALLING_20D_PCT", "-15.0")),
+        entry_caution_5d_pct=float(_env("ENTRY_CAUTION_5D_PCT", "-4.0")),
+        max_sectors=int(_env("MAX_SECTORS", "2")),
+        max_candidates_per_sector=int(_env("MAX_CANDIDATES_PER_SECTOR", "8")),
+        max_analyst_candidates=int(_env("MAX_ANALYST_CANDIDATES", "5")),
+        llm_max_retries=int(_env("LLM_MAX_RETRIES", "3")),
+        llm_timeout_seconds=int(_env("LLM_TIMEOUT_SECONDS", "90")),
+        dry_run=_env("DRY_RUN", "false").lower() in {"1", "true", "yes"},
+        log_level=_env("LOG_LEVEL", "INFO").upper(),
     )
